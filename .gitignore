@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+pi_results/
+NOT-A-PI_*
+# model files and test images are copied to the Pi separately
+*.lite
+detector/models/
+detector/images/
