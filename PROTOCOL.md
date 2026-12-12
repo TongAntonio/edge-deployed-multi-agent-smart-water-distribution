@@ -2,14 +2,16 @@
 
 Fill in every field and commit this file **before the first run on the Pi**. Do not change a locked field afterwards; add a dated note below the table instead.
 
-Status: **NOT LOCKED** (change to `LOCKED <date and time, Bangkok>` when done)
+Status: **LOCKED 2026-12-12 21:01 Bangkok**
+
+Label for anything reported from these runs: *software timing, Raspberry Pi 5 (1 GB), stub detector, simulated sensors and pump, loopback broker*.
 
 ## 1. What will be reported
 
 - Per-stage software timing (mean and p99, milliseconds) for `memory_stub`, `mqtt_default`, `mqtt_nodelay_clients`
 - Test-suite result at the locked commit
-- Detector inference time per image (`prep`, `invoke`, `decode`, `total`) for the float32 and int8 models, default threads and 4 threads
-- Optional: `tflite` (inference inside the agent) and `real_sensors` cases, if the hardware is connected
+
+Not run in this session (no flag is passed for them, see section 2): detector inference time (`bench_detector.py`, float32 and int8 models), the `tflite` case and the `real_sensors` case. This run uses the stub detector, simulated sensors and a simulated pump. No camera, sensor, relay or pump is connected.
 
 Not reported from these runs: dispensing success, fairness, user behaviour, satisfaction, detector accuracy.
 
@@ -17,34 +19,35 @@ Not reported from these runs: dispensing success, fairness, user behaviour, sati
 
 | Item | Value |
 |---|---|
-| Runs per case | 5 |
-| Steps per run | 2000 |
-| Detector runs per model | 200 |
-| MQTT broker | Mosquitto on the same Pi, `localhost:1883` |
-| Command | `python3 pi-tests/run_pi_tests.py --repo water --out ~/pi_results` plus any optional flags listed here: |
+| Runs per case | 5 (runner default) |
+| Steps per run | 2000 (runner default) |
+| Detector runs per model | not run in this session |
+| MQTT broker | Mosquitto 2.0.21 (Debian package) on the same Pi, `localhost:1883`, default configuration, loopback only |
+| Command | `python3 pi-tests/run_pi_tests.py --repo water --out ~/pi_results` plus any optional flags listed here: **none** (no `--model`, `--labels`, `--images`, `--hardware-config`, `--detector-pkg`, `--skip-mqtt`, `--allow-non-pi`) |
 
 ## 3. Locked identifiers
 
 | Item | Value |
 |---|---|
-| Code repository commit (`git -C water rev-parse HEAD`) | _fill in_ (`main` was `75b6c1c5b1c7b5f66f187ebb00efc62fb47a3b75` on 2026-12-06; confirm it is still the commit you want) |
-| This repository commit (`git -C pi-tests rev-parse HEAD`) | _fill in_ |
-| `run_pi_tests.py` SHA-256 | `11008a83c68ac810b11c81209c492d1dfcbcfb2f05f1fde932689fa3e41e8652` |
-| `bench_detector.py` SHA-256 | `6e12a95452469857698a1df3098f5fc6b617b2f4cdd032a0267aaa9d7b7ccb08` |
-| float32 model file name and SHA-256 | _fill in_ |
-| int8 model file name and SHA-256 | _fill in_ |
-| Image set used by `bench_detector.py` (timing only) | _fill in: folder name, number of images_ |
+| Code repository commit (`git -C water rev-parse HEAD`) | `edd533e4266aa504d825452a07e1d6412defbd9e` (checked on the Pi on 2026-12-12 after `git clone`; `git status --short` empty) |
+| This repository commit (`git -C pi-tests rev-parse HEAD`) | The commit that contains this filled sheet, the one after `5f681b2f0a88d5553acddb8bd7741a0cd422fc37`. A commit cannot contain its own hash, so it is recorded in the dated note at the end after the Pi has cloned it. |
+| `run_pi_tests.py` SHA-256 | `11008a83c68ac810b11c81209c492d1dfcbcfb2f05f1fde932689fa3e41e8652` (same value checked on the Pi copy on 2026-12-12) |
+| `bench_detector.py` SHA-256 | `6e12a95452469857698a1df3098f5fc6b617b2f4cdd032a0267aaa9d7b7ccb08` (not used in this session) |
+| float32 model file name and SHA-256 | not used in this session |
+| int8 model file name and SHA-256 | not used in this session |
+| Image set used by `bench_detector.py` (timing only) | not used in this session |
 
 ## 4. Hardware record
 
 | Item | Value |
 |---|---|
-| Raspberry Pi model and RAM | _fill in_ |
-| OS and version | _fill in_ |
-| Power supply | _fill in_ |
-| Cooling | _fill in_ |
-| Camera, sensors, pump connected during the runs | _fill in_ |
-| Date and time of locking (Bangkok) | _fill in_ |
+| Raspberry Pi model and RAM | Raspberry Pi 5 Model B Rev 1.1, 1 GB (990 MiB visible to Linux, swap 989 MiB) |
+| OS and version | Raspberry Pi OS (64-bit), Debian 13 (trixie) 13.8, kernel 6.18.65+rpt-rpi-2712 aarch64; console boot (no desktop session); Python 3.13 in a virtual environment `~/venv` outside both repositories (numpy 2.5.5, pyyaml 6.0.4, paho-mqtt 2.2.0, opencv-python-headless 5.1.0.95, gymnasium 1.4.0, pytest 9.2.0; the runner records the full `pip freeze`) |
+| Power supply | 95 W USB-C PD charger with a USB-C to USB-C cable, not the official 27 W Raspberry Pi supply. `vcgencmd get_throttled` was `0x0` and the temperature 49.9 °C at idle on 2026-12-12; the runner records `get_throttled` for every round. |
+| Cooling | None: no heatsink and no fan (confirmed by the owner) |
+| Camera, sensors, pump connected during the runs | None connected |
+| Network | Wi-Fi through an iPhone personal hotspot (hostname `Wuttachai`); the tests use the loopback broker only |
+| Date and time of locking (Bangkok) | 2026-12-12 21:01 |
 
 ## 5. Stop and repeat rules
 
@@ -60,3 +63,7 @@ Not reported from these runs: dispensing success, fairness, user behaviour, sati
 | Archive SHA-256 (printed by the runner) | _fill in_ |
 | Failed runs | _fill in_ |
 | Deviations from this protocol | _fill in, or "none"_ |
+
+## 7. Dated notes
+
+- 2026-12-12 (before locking): the template listed detector inference timing among the reported items. It was moved to "not run in this session" because no model files or image set are used and the stub detector is used instead. Sections 2 and 3 were filled to match. Nothing was run on the Pi before this commit.
