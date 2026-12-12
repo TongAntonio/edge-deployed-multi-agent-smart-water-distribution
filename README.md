@@ -4,7 +4,7 @@ Companion repository for the paper *Edge-Deployed Multi-Agent Smart Water Distri
 
 ## Status
 
-**No Raspberry Pi results exist yet.** Nothing in this repository is a hardware measurement until a folder or archive named `pi_<timestamp>` appears under `results/` together with its `SHA256SUMS`. Anything named `NOT-A-PI_*` is a dry run on another computer and is never reported as a Pi result.
+One Raspberry Pi run set exists: `results/pi_20261212T140448Z.tar.gz` (Raspberry Pi 5 Model B, 12 December 2026, 21:04 to 21:08 Bangkok). It is a software-timing run only: stub detector, simulated sensors and pump, Mosquitto on the same Pi. Details and caveats are in `results/README.md`. No other Raspberry Pi results exist, and nothing else in this repository is a hardware measurement. Anything named `NOT-A-PI_*` is a dry run on another computer and is never reported as a Pi result.
 
 ## What this repository holds
 
