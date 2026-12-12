@@ -59,11 +59,12 @@ Not reported from these runs: dispensing success, fairness, user behaviour, sati
 
 | Item | Value |
 |---|---|
-| Archive name | _fill in_ |
-| Archive SHA-256 (printed by the runner) | _fill in_ |
-| Failed runs | _fill in_ |
-| Deviations from this protocol | _fill in, or "none"_ |
+| Archive name | `results/pi_20261212T140448Z.tar.gz` |
+| Archive SHA-256 (printed by the runner) | `acb8d716640db3650c42164f35b18b3a9d500c5f64c5852f2654300ff7b655bf` (the file in this repository gives the same value) |
+| Failed runs | none: 15 of 15 rounds returned code 0, `get_throttled` was `0x0` before and after every round, no run was repeated or excluded |
+| Deviations from this protocol | none |
 
 ## 7. Dated notes
 
 - 2026-12-12 (before locking): the template listed detector inference timing among the reported items. It was moved to "not run in this session" because no model files or image set are used and the stub detector is used instead. Sections 2 and 3 were filled to match. Nothing was run on the Pi before this commit.
+- 2026-12-12 (after the run): on the Pi, `git -C pi-tests rev-parse HEAD` gave `48afc9fdd0d1764a58f0024f98ffae378a59feee`, the commit that contains the filled sheet (pushed 21:01 Bangkok, before the run). The run started 21:04:48 and finished 21:08:12 Bangkok. CPU governor `ondemand`. Temperature 48.8 to 52.1 °C. The test suite gave 82 passed, 3 skipped; the log does not record the skip reasons. The archive is published unmodified and its paths contain the Linux user name of the Pi. The link round trip through the local MQTT broker was about 88 ms (default clients) and about 44 ms (TCP_NODELAY on the clients); the cause was not investigated in this run.
