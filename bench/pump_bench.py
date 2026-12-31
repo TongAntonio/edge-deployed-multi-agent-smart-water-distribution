@@ -27,10 +27,10 @@ def stop(signum, frame):
     raise KeyboardInterrupt
 
 
-def ask_grams():
+def ask_ml():
     while True:
         try:
-            g = float(input("  Net water mass in grams: "))
+            g = float(input("  Water volume in mL: "))
         except ValueError:
             g = -1
         if 0 <= g < 5000:
@@ -49,7 +49,7 @@ def main():
     setup = {
         "pump": input("Pump (label/model): "),
         "adapter": input("Adapter (volts, amps): "),
-        "scale": input("Scale (model, resolution): "),
+        "measure": input("Measuring cup/cylinder (size, smallest mark in mL): "),
         "tube": input("Tube inner diameter and length: "),
         "lift": input("Outlet height above water fill mark, cm: "),
         "water": input("Water and room temperature: "),
@@ -61,11 +61,11 @@ def main():
         for k, v in setup.items():
             f.write("# %s=%s\n" % (k, v))
         w = csv.writer(f)
-        w.writerow(["time", "set_s", "trial", "on_s", "grams"])
+        w.writerow(["time", "set_s", "trial", "on_s", "ml"])
         try:
             for trial in range(1, N_TRIALS + 1):
                 for d in DURATIONS_S:
-                    input("Trial %d, %d s. Refill to mark, empty cup, tare, then Enter." % (trial, d))
+                    input("Trial %d, %d s. Refill to mark, empty the measure, then Enter." % (trial, d))
                     try:
                         t0 = time.monotonic()
                         relay(True)
@@ -74,7 +74,7 @@ def main():
                         relay(False)
                     on_s = time.monotonic() - t0
                     time.sleep(DRAIN_S)
-                    g = ask_grams()
+                    g = ask_ml()
                     w.writerow([datetime.datetime.now().isoformat(timespec="seconds"), d, trial, "%.3f" % on_s, g])
                     f.flush()
                     rows.append((d, g))
@@ -85,9 +85,9 @@ def main():
             relay(False)
     for d in DURATIONS_S:
         g = [y for x, y in rows if x == d]
-        print("%2d s: mean %.1f g, sd %.1f, min %.1f, max %.1f" % (d, statistics.mean(g), statistics.stdev(g), min(g), max(g)))
+        print("%2d s: mean %.1f mL, sd %.1f, min %.1f, max %.1f" % (d, statistics.mean(g), statistics.stdev(g), min(g), max(g)))
     fit = statistics.linear_regression([x for x, _ in rows], [y for _, y in rows])
-    print("fit: grams = %.2f * seconds + %.2f" % (fit.slope, fit.intercept))
+    print("fit: mL = %.2f * seconds + %.2f" % (fit.slope, fit.intercept))
     print("log:", name)
 
 
