@@ -39,3 +39,13 @@ How much water does the pump deliver for a fixed relay-on time on this bench set
 
 ## Not claimed
 Accuracy of a dispensed volume in a real dispenser, behaviour with a cup detector or the agent software, long-term operation, or other pumps.
+
+## Rules for run 2 and later (written on 2 January 2027, after run 1 and before run 2)
+Run 1 (log pump_20270102_001100.csv) finished all 30 measurements. The owner reports that on some of them the relay clicked but the pump did not run, or did not run fully; which ones was not noted. Run 1 is kept unchanged, is not used as a flow rate, and is mentioned with any later result. The fault is to be checked and fixed before run 2; the script below does not fix it.
+
+These rules replace "No trial is dropped or repeated" for later runs only:
+- After each pump action, and before the volume is measured, the operator answers whether the pump ran for the whole time (Y/N), judged by its sound and vibration. An odd volume is not a reason to answer N.
+- Every attempt is logged, with its volume, including those answered N.
+- After an N the operator may run the same trial and time again (Y/N).
+- Statistics and the fit use only attempts answered Y. The number of N attempts out of all attempts is reported. A time with fewer than 10 full runs is reported with its actual count.
+- New script SHA-256: 83f3c792d93305772e5bb47cf3192827d2454e2527bf6846471d87e784a2533f

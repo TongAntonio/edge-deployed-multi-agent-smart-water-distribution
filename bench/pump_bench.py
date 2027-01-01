@@ -19,6 +19,7 @@ PIN = "27"
 DURATIONS_S = (2, 5, 10)
 N_TRIALS = 10
 DRAIN_S = 5
+FIELDS = ["time", "set_s", "trial", "on_s", "ml", "pump_ran", "rerun"]
 
 
 def relay(on):
@@ -40,16 +41,29 @@ def ask_ml():
         print("  Enter a number from 0 to 4999.")
 
 
+def ask_yn(prompt):
+    while True:
+        a = input(prompt).strip().upper()
+        if a in ("Y", "N"):
+            return a
+        print("  Type Y or N.")
+
+
 def read_rows(path, plan):
-    """Logged (set_s, mL) pairs of an unfinished run; they must match the planned order."""
+    """Every logged attempt of a run, and how many planned measurements are finished."""
     with open(path, newline="") as f:
         lines = [x for x in f if not x.startswith("#")]
-    rows = []
-    for i, r in enumerate(csv.DictReader(lines)):
-        if i >= len(plan) or (int(r["trial"]), int(r["set_s"])) != plan[i]:
+    reader = csv.DictReader(lines)
+    if reader.fieldnames != FIELDS:
+        sys.exit("This log was made by an older script and cannot be continued: " + path)
+    rows, done = [], 0
+    for r in reader:
+        if done >= len(plan) or (int(r["trial"]), int(r["set_s"])) != plan[done]:
             sys.exit("Log does not match the planned order: " + path)
-        rows.append((int(r["set_s"]), float(r["ml"])))
-    return rows
+        rows.append((int(r["set_s"]), float(r["ml"]), r["pump_ran"]))
+        if r["rerun"] != "Y":
+            done += 1
+    return rows, done
 
 
 def main():
@@ -65,10 +79,10 @@ def main():
     plan = [(trial, d) for trial in range(1, N_TRIALS + 1) for d in DURATIONS_S]
     if resume:
         name = args[1]
-        rows = read_rows(name, plan)
-        if len(rows) == len(plan):
+        rows, done = read_rows(name, plan)
+        if done == len(plan):
             sys.exit("This run is already complete: " + name)
-        print("%d of %d measurements logged in %s. Same pump, adapter, tube, outlet height and containers." % (len(rows), len(plan), name))
+        print("%d of %d measurements finished in %s. Same pump, adapter, tube, outlet height and containers." % (done, len(plan), name))
     else:
         setup = {
             "pump": input("Pump (label/model): "),
@@ -79,20 +93,21 @@ def main():
             "water": input("Water and room temperature: "),
         }
         name = "pump_%s.csv" % datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        rows = []
+        rows, done = [], 0
     with open(name, "a" if resume else "x", newline="") as f:
         if resume:
-            f.write("# resumed %s after %d measurements, script_sha256=%s\n" % (datetime.datetime.now().isoformat(timespec="seconds"), len(rows), sha))
+            f.write("# resumed %s after %d measurements, script_sha256=%s\n" % (datetime.datetime.now().isoformat(timespec="seconds"), done, sha))
         else:
             f.write("# script_sha256=%s\n" % sha)
             for k, v in setup.items():
                 f.write("# %s=%s\n" % (k, v))
         w = csv.writer(f)
         if not resume:
-            w.writerow(["time", "set_s", "trial", "on_s", "ml"])
+            w.writerow(FIELDS)
         f.flush()
         try:
-            for trial, d in plan[len(rows):]:
+            while done < len(plan):
+                trial, d = plan[done]
                 input("Trial %d, %d s. Refill to mark, empty the measure, then Enter." % (trial, d))
                 try:
                     t0 = time.monotonic()
@@ -101,21 +116,35 @@ def main():
                 finally:
                     relay(False)
                 on_s = time.monotonic() - t0
+                # Asked before the volume, so the answer rests on the pump and not on the number.
+                ran = ask_yn("  Did the pump run for the whole time? (Y/N): ")
                 time.sleep(DRAIN_S)
                 g = ask_ml()
-                w.writerow([datetime.datetime.now().isoformat(timespec="seconds"), d, trial, "%.3f" % on_s, g])
+                rerun = "N"
+                if ran == "N":
+                    rerun = ask_yn("  Run Trial %d, %d s again? (Y/N): " % (trial, d))
+                w.writerow([datetime.datetime.now().isoformat(timespec="seconds"), d, trial, "%.3f" % on_s, g, ran, rerun])
                 f.flush()
-                rows.append((d, g))
+                rows.append((d, g, ran))
+                if rerun == "N":
+                    done += 1
         except KeyboardInterrupt:
             f.write("# INTERRUPTED: run not complete\n")
             sys.exit("\nInterrupted. To continue: python3 pump_bench.py resume " + name)
         finally:
             relay(False)
+    failed = sum(1 for r in rows if r[2] == "N")
+    print("pump did not run fully: %d of %d attempts (kept in the log)" % (failed, len(rows)))
+    ok = [(x, y) for x, y, ran in rows if ran == "Y"]
     for d in DURATIONS_S:
-        g = [y for x, y in rows if x == d]
-        print("%2d s: mean %.1f mL, sd %.1f, min %.1f, max %.1f" % (d, statistics.mean(g), statistics.stdev(g), min(g), max(g)))
-    fit = statistics.linear_regression([x for x, _ in rows], [y for _, y in rows])
-    print("fit: mL = %.2f * seconds + %.2f" % (fit.slope, fit.intercept))
+        g = [y for x, y in ok if x == d]
+        if len(g) < 2:
+            print("%2d s: only %d full runs, no statistics" % (d, len(g)))
+            continue
+        print("%2d s: n %d, mean %.1f mL, sd %.1f, min %.1f, max %.1f" % (d, len(g), statistics.mean(g), statistics.stdev(g), min(g), max(g)))
+    if len({x for x, _ in ok}) > 1:
+        fit = statistics.linear_regression([x for x, _ in ok], [y for _, y in ok])
+        print("fit (full runs only): mL = %.2f * seconds + %.2f" % (fit.slope, fit.intercept))
     print("log:", name)
 
 
