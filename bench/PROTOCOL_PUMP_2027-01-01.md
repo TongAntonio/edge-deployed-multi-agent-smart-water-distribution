@@ -22,6 +22,7 @@ How much water does the pump deliver for a fixed relay-on time on this bench set
 - Relay-on times 2, 5 and 10 s; 10 trials each; order 2, 5, 10 repeated 10 times. One run of 30 trials.
 - Water is measured by volume: the pump runs into an empty graduated measuring cup or cylinder, 5 s for drips, the level is read at eye height on a level surface and typed in as mL. The size and smallest mark of the measure are logged. The same measure is used for all trials.
 - A reading between two marks is taken to the nearest mark.
+- Change made before any counted run: water is collected in a plastic bottle and poured into the graduated measure straight after each trial. Water left in the bottle is not measured. This replaces running the pump straight into the measure.
 
 ## Reported
 - Per relay-on time: mean, standard deviation, minimum and maximum of the volume, all 10 trials.
