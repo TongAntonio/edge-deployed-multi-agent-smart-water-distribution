@@ -23,6 +23,7 @@ How much water does the pump deliver for a fixed relay-on time on this bench set
 - Water is measured by volume: the pump runs into an empty graduated measuring cup or cylinder, 5 s for drips, the level is read at eye height on a level surface and typed in as mL. The size and smallest mark of the measure are logged. The same measure is used for all trials.
 - A reading between two marks is taken to the nearest mark.
 - Change made before any counted run: water is collected in a plastic bottle and poured into the graduated measure straight after each trial. Water left in the bottle is not measured. This replaces running the pump straight into the measure.
+- Change made before any counted run, replacing the graduated measure and the pouring step above: the receiving bottle is weighed on a digital kitchen scale. Before each trial it is emptied, shaken out and the scale is zeroed (tared) with it. The mass in grams after the drip wait is typed at the script's mL prompt, taking 1 g as 1 mL with no temperature correction. The scale and its smallest step are entered at the measuring cup/cylinder prompt. Reason: the only marked bottle at hand has marks 100 mL or more apart.
 
 ## Reported
 - Per relay-on time: mean, standard deviation, minimum and maximum of the volume, all 10 trials.
