@@ -1,6 +1,6 @@
 # Bench protocol: pump output (draft 2, 1 January 2027)
 
-Status: draft for review by Maria Rohnonen. No counted run has been made. Earliest counted run: 8 January 2027, and only after she has had this file and the script for at least 3 working days and both are committed to the repository. Changes are made before any counted run, with a new script hash.
+Status: no counted run has been made. The earliest date was 8 January 2027, after 3 working days for review by Maria Rohnonen. On 1 January 2027 at 19:03 (Bangkok) she replied "Pump protocol: I am fine with an earlier run", so the run may be made earlier. Her reply does not say whether she has reviewed this file or the script. The script is unchanged. Changes are made before any counted run, with a new script hash.
 
 Drafted with AI assistance (Claude). Owner and operator: Wuttachai Chumyen.
 
