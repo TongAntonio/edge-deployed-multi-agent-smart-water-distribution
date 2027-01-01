@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Pump bench test: Raspberry Pi 5, relay channel K1 (active low) on GPIO27 (pin 13).
 
-See PROTOCOL_PUMP_2027-01-01.md. Usage: python3 pump_bench.py run
+See PROTOCOL_PUMP_2027-01-01.md. Usage:
+  python3 pump_bench.py run
+  python3 pump_bench.py resume pump_YYYYmmdd_HHMMSS.csv
 """
 import csv
 import datetime
@@ -38,49 +40,75 @@ def ask_ml():
         print("  Enter a number from 0 to 4999.")
 
 
+def read_rows(path, plan):
+    """Logged (set_s, mL) pairs of an unfinished run; they must match the planned order."""
+    with open(path, newline="") as f:
+        lines = [x for x in f if not x.startswith("#")]
+    rows = []
+    for i, r in enumerate(csv.DictReader(lines)):
+        if i >= len(plan) or (int(r["trial"]), int(r["set_s"])) != plan[i]:
+            sys.exit("Log does not match the planned order: " + path)
+        rows.append((int(r["set_s"]), float(r["ml"])))
+    return rows
+
+
 def main():
-    if sys.argv[1:] != ["run"]:
+    args = sys.argv[1:]
+    resume = len(args) == 2 and args[0] == "resume"
+    if args != ["run"] and not resume:
         sys.exit(__doc__)
     for s in (signal.SIGTERM, signal.SIGHUP):
         signal.signal(s, stop)
     with open(os.path.abspath(__file__), "rb") as f:
         sha = hashlib.sha256(f.read()).hexdigest()
     relay(False)
-    setup = {
-        "pump": input("Pump (label/model): "),
-        "adapter": input("Adapter (volts, amps): "),
-        "measure": input("Measuring cup/cylinder (size, smallest mark in mL): "),
-        "tube": input("Tube inner diameter and length: "),
-        "lift": input("Outlet height above water fill mark, cm: "),
-        "water": input("Water and room temperature: "),
-    }
-    name = "pump_%s.csv" % datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-    rows = []
-    with open(name, "x", newline="") as f:
-        f.write("# script_sha256=%s\n" % sha)
-        for k, v in setup.items():
-            f.write("# %s=%s\n" % (k, v))
+    plan = [(trial, d) for trial in range(1, N_TRIALS + 1) for d in DURATIONS_S]
+    if resume:
+        name = args[1]
+        rows = read_rows(name, plan)
+        if len(rows) == len(plan):
+            sys.exit("This run is already complete: " + name)
+        print("%d of %d measurements logged in %s. Same pump, adapter, tube, outlet height and containers." % (len(rows), len(plan), name))
+    else:
+        setup = {
+            "pump": input("Pump (label/model): "),
+            "adapter": input("Adapter (volts, amps): "),
+            "measure": input("Measuring cup/cylinder (size, smallest mark in mL): "),
+            "tube": input("Tube inner diameter and length: "),
+            "lift": input("Outlet height above water fill mark, cm: "),
+            "water": input("Water and room temperature: "),
+        }
+        name = "pump_%s.csv" % datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        rows = []
+    with open(name, "a" if resume else "x", newline="") as f:
+        if resume:
+            f.write("# resumed %s after %d measurements, script_sha256=%s\n" % (datetime.datetime.now().isoformat(timespec="seconds"), len(rows), sha))
+        else:
+            f.write("# script_sha256=%s\n" % sha)
+            for k, v in setup.items():
+                f.write("# %s=%s\n" % (k, v))
         w = csv.writer(f)
-        w.writerow(["time", "set_s", "trial", "on_s", "ml"])
+        if not resume:
+            w.writerow(["time", "set_s", "trial", "on_s", "ml"])
+        f.flush()
         try:
-            for trial in range(1, N_TRIALS + 1):
-                for d in DURATIONS_S:
-                    input("Trial %d, %d s. Refill to mark, empty the measure, then Enter." % (trial, d))
-                    try:
-                        t0 = time.monotonic()
-                        relay(True)
-                        time.sleep(d)
-                    finally:
-                        relay(False)
-                    on_s = time.monotonic() - t0
-                    time.sleep(DRAIN_S)
-                    g = ask_ml()
-                    w.writerow([datetime.datetime.now().isoformat(timespec="seconds"), d, trial, "%.3f" % on_s, g])
-                    f.flush()
-                    rows.append((d, g))
+            for trial, d in plan[len(rows):]:
+                input("Trial %d, %d s. Refill to mark, empty the measure, then Enter." % (trial, d))
+                try:
+                    t0 = time.monotonic()
+                    relay(True)
+                    time.sleep(d)
+                finally:
+                    relay(False)
+                on_s = time.monotonic() - t0
+                time.sleep(DRAIN_S)
+                g = ask_ml()
+                w.writerow([datetime.datetime.now().isoformat(timespec="seconds"), d, trial, "%.3f" % on_s, g])
+                f.flush()
+                rows.append((d, g))
         except KeyboardInterrupt:
-            f.write("# INTERRUPTED: not data\n")
-            sys.exit("\nInterrupted. Log kept: " + name)
+            f.write("# INTERRUPTED: run not complete\n")
+            sys.exit("\nInterrupted. To continue: python3 pump_bench.py resume " + name)
         finally:
             relay(False)
     for d in DURATIONS_S:

@@ -33,6 +33,8 @@ How much water does the pump deliver for a fixed relay-on time on this bench set
 ## Rules
 - No trial is dropped or repeated. A spill or typing error is noted by hand with the trial number and the logged value is kept.
 - An interrupted run is not data; its log is kept and the reason written down.
+- Change made on 2 January 2027 at about 00:50 (Bangkok), DURING the first run, after the first few measurements had been taken and seen. It replaces the rule above: a run may be paused and continued with `pump_bench.py resume <log>`, because 30 measurements are too many to do in one sitting. Logged values are kept unchanged; none is repeated or dropped; a measurement with no logged value is done again. Same pump, adapter, tube, outlet height and containers; the tube is primed again if it has drained, and this is noted by hand. The log marks each resume with the time, the number of measurements already logged and the script hash. The run is data only when all 30 are logged, and the pause is reported with the results.
+- New script SHA-256 for resumed parts: fddbbe75e918b8141b0c4a8b9e9e76807b996af9ed463a1f550ca81b4f513bac. Measurements before the first resume were taken with 37dd58998128a3169a823f2a69061edc1357df8e2f58533e7f0ef8d65d067639. Relay timing, order and values asked for are unchanged.
 - A photo of the setup and the raw log are kept.
 
 ## Not claimed
